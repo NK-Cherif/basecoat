@@ -20,6 +20,7 @@ function setup(component, markup) {
     const event = new window.Event('keydown', { bubbles: true, cancelable: true });
     Object.assign(event, { key, ...extra });
     target.dispatchEvent(event);
+    return event;
   };
   return { document, root, press };
 }
@@ -132,4 +133,30 @@ test('Command navigation stops at the first available item in either direction',
   options[3].setAttribute('aria-disabled', 'true');
   press(input, 'ArrowUp');
   assert.equal(active(document, input), 'Apple');
+});
+
+test('Combobox prevents Enter from submitting when open and allows it when closed', () => {
+  const { root, press } = setup('combobox', `<form>
+    <div id="combobox" class="combobox">
+      <input role="combobox" aria-expanded="false">
+      <div data-popover aria-hidden="true"><div role="listbox">
+        <div role="option" data-value="apple">Apple</div>
+        <div role="option" data-value="banana">Banana</div>
+      </div></div>
+      <input type="hidden">
+    </div>
+  </form>`);
+  const input = root.querySelector('input[role="combobox"]');
+  const popover = root.querySelector('[data-popover]');
+
+  assert.equal(press(input, 'Enter').defaultPrevented, false);
+
+  popover.setAttribute('aria-hidden', 'false');
+  input.setAttribute('aria-expanded', 'true');
+  assert.equal(press(input, 'Enter').defaultPrevented, true);
+  assert.equal(root.value, '');
+
+  press(input, 'ArrowDown');
+  assert.equal(press(input, 'Enter').defaultPrevented, true);
+  assert.equal(root.value, 'apple');
 });

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Combobox no longer submits its enclosing form when pressing `Enter` while the popover is open without an active option. Thanks to [#257](https://github.com/hunvreus/basecoat/issues/257).
+
 ## [1.5.2] - 2026-12-23
 
 ### Fixed
